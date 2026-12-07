@@ -1,0 +1,5 @@
+Metric,XGBoost
+Accuracy,0.8041543026706232
+Weighted Precision,0.8313373307112852
+Weighted Recall,0.8041543026706232
+Weighted F1 Score,0.810992495046642
