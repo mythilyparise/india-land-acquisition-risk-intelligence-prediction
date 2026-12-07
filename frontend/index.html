@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LandRisk AI | Risk Intelligence</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/app.js" defer></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">L</div>
+                <div>
+                    <h2>LandRisk <span>AI</span></h2>
+                    <small>INTELLIGENCE PLATFORM</small>
+                </div>
+            </div>
+
+            <div class="nav-label">WORKSPACE</div>
+
+            <nav>
+                <button class="nav-link active" data-page="dashboard">
+                    <span>▦</span> Dashboard
+                </button>
+
+                <button class="nav-link" data-page="prediction">
+                    <span>⌕</span> Prediction Lab
+                </button>
+
+
+
+                <button class="nav-link" data-page="insights">
+                    <span>▤</span> Model Insights
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="api-status">
+                    <span class="status-dot" id="apiDot"></span>
+                    <div>
+                        <strong id="apiStatus">Checking API</strong>
+                        <small>Backend connection</small>
+                    </div>
+                </div>
+
+                <div class="profile">
+                    <div class="avatar">LR</div>
+                    <div>
+                        <strong>LandRisk AI</strong>
+                        <small>Risk Intelligence</small>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">WORKSPACE / <span id="pageName">DASHBOARD</span></p>
+                    <h1 id="pageTitle">Risk Intelligence Dashboard</h1>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="live-indicator">
+                        <span class="status-dot"></span>
+                        LIVE SYSTEM
+                    </span>
+                    <div class="top-avatar">LR</div>
+                </div>
+            </header>
+
+
+            <!-- DASHBOARD -->
+            <section class="page active" id="dashboard">
+
+                <div class="welcome">
+                    <div>
+                        <p class="eyebrow">LAND ACQUISITION ANALYTICS</p>
+                        <h2>Understand risk. Make informed decisions.</h2>
+                        <p>
+                            AI-powered land acquisition risk intelligence
+                            using machine learning.
+                        </p>
+                    </div>
+
+                    <button class="primary-btn" data-go="prediction">
+                        + New Prediction
+                    </button>
+                </div>
+
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Dataset Records</span>
+                            <span class="stat-icon">▤</span>
+                        </div>
+                        <h2>1,682</h2>
+                        <p>Processed project records</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Model Accuracy</span>
+                            <span class="stat-icon">◎</span>
+                        </div>
+                        <h2>80.42%</h2>
+                        <p>Original XGBoost model</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Weighted F1 Score</span>
+                            <span class="stat-icon">◈</span>
+                        </div>
+                        <h2>81.10%</h2>
+                        <p>Test-set performance</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Risk Categories</span>
+                            <span class="stat-icon">⌘</span>
+                        </div>
+                        <h2>03</h2>
+                        <p>Low, Medium and High</p>
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-grid">
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Risk Distribution</h3>
+                                <p>Distribution across 1,682 records</p>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                    </div>
+
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Model Performance</h3>
+                                <p>Comparison of trained models</p>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="panel evaluation-panel">
+                    <h3>Validation Summary</h3>
+                    <p>Cross-validation results of the selected model.</p>
+
+                    <div class="validation-grid">
+                        <div>
+                            <span>5-Fold CV Accuracy</span>
+                            <strong>79.63%</strong>
+                        </div>
+
+                        <div>
+                            <span>5-Fold Weighted F1</span>
+                            <strong>79.92%</strong>
+                        </div>
+
+                        <div>
+                            <span>Training Strategy</span>
+                            <strong>80:20 Split</strong>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="notice">
+                    <strong>Model limitation</strong>
+                    <p>
+                        High-risk predictions have lower reliability than
+                        Low-risk predictions. Predictions should support
+                        decision-making and not replace detailed project
+                        assessment.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- PREDICTION LAB -->
+            <section class="page" id="prediction">
+
+                <div class="section-intro">
+                    <p class="eyebrow">MACHINE LEARNING ENGINE</p>
+                    <h2>Land Acquisition Risk Prediction</h2>
+                    <p>
+                        Enter project information to generate a prediction
+                        using the trained XGBoost model.
+                    </p>
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Project Information</h3>
+                            <p id="featureCount">Loading model features...</p>
+                        </div>
+                    </div>
+
+                    <form id="predictionForm">
+
+                        <div class="form-grid" id="predictionFields">
+                            <p>Connecting to prediction API...</p>
+                        </div>
+
+                        <button class="primary-btn submit-btn" type="submit">
+                            Generate Risk Prediction →
+                        </button>
+
+                    </form>
+
+                    <div id="predictionError" class="error-message"></div>
+
+                </div>
+
+
+                <div class="panel result-panel hidden" id="predictionResult">
+
+                    <div class="result-heading">
+                        <div>
+                            <p class="eyebrow">PREDICTION RESULT</p>
+                            <h2>Risk Assessment</h2>
+                        </div>
+                        <span class="result-badge" id="riskBadge">LOW</span>
+                    </div>
+
+                    <h1 id="predictedRisk">--</h1>
+                    <p>Predicted acquisition risk category</p>
+
+                    <h3>Class Probabilities</h3>
+                    <div id="probabilityBars"></div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- MODEL INSIGHTS -->
+            <section class="page" id="insights">
+
+                <div class="section-intro">
+                    <p class="eyebrow">MODEL TRANSPARENCY</p>
+                    <h2>Model Insights</h2>
+                    <p>
+                        Explore feature importance and prediction confidence.
+                    </p>
+                </div>
+
+                <div class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Feature Importance</h3>
+                            <p>Top model features based on XGBoost importance</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container large">
+                        <canvas id="importanceChart"></canvas>
+                    </div>
+
+                    <div id="insightError" class="error-message"></div>
+
+                </div>
+
+
+                <div class="panel">
+                    <h3>Model Evaluation</h3>
+
+                    <div class="validation-grid">
+                        <div>
+                            <span>Selected Model</span>
+                            <strong>XGBoost</strong>
+                        </div>
+
+                        <div>
+                            <span>Estimators</span>
+                            <strong>200</strong>
+                        </div>
+
+                        <div>
+                            <span>Accuracy</span>
+                            <strong>80.42%</strong>
+                        </div>
+
+                        <div>
+                            <span>Weighted F1</span>
+                            <strong>81.10%</strong>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="notice">
+                    <strong>Understanding feature importance</strong>
+                    <p>
+                        Feature importance indicates how the trained model
+                        uses transformed input features. It does not establish
+                        causation or prove that changing a feature will
+                        independently change acquisition risk.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <footer>
+                <p>LandRisk AI © 2026 | Machine Learning Risk Intelligence</p>
+                <p>Powered by XGBoost and FastAPI</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,644 @@
+
+const API_BASE = "http://127.0.0.1:8000";
+
+let modelSchema = {
+    features: [],
+    categorical_options: {}
+};
+
+let dashboardCharts = {};
+let importanceChart = null;
+
+// ==========================================
+// API HELPERS
+// ==========================================
+
+async function apiGet(endpoint) {
+    const response = await fetch(`${API_BASE}${endpoint}`);
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.detail || `API error: ${response.status}`);
+    }
+
+    return result;
+}
+
+async function apiPost(endpoint, data) {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.detail || "Request failed");
+    }
+
+    return result;
+}
+
+// ==========================================
+// UTILITY FUNCTIONS
+// ==========================================
+
+function formatFeatureName(feature) {
+    return String(feature || "")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function showElement(id) {
+    document.getElementById(id)?.classList.remove("hidden");
+}
+
+function hideElement(id) {
+    document.getElementById(id)?.classList.add("hidden");
+}
+
+function showError(id, message) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = message;
+        element.style.display = "block";
+    }
+}
+
+function clearError(id) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = "";
+        element.style.display = "none";
+    }
+}
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+function showPage(pageName) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    const target = document.getElementById(pageName);
+
+    if (target) {
+        target.classList.add("active");
+    }
+
+    const activeLink = document.querySelector(
+        `.nav-link[data-page="${pageName}"]`
+    );
+
+    if (activeLink) {
+        activeLink.classList.add("active");
+    }
+
+    const titles = {
+        dashboard: "Risk Intelligence Dashboard",
+        prediction: "Prediction Lab",
+        simulator: "What-if Risk Simulator",
+        insights: "Model Insights"
+    };
+
+    const title = document.getElementById("pageTitle");
+    const breadcrumb = document.getElementById("pageName");
+
+    if (title) {
+        title.textContent = titles[pageName] || pageName;
+    }
+
+    if (breadcrumb) {
+        breadcrumb.textContent = pageName.toUpperCase();
+    }
+
+    if (pageName === "insights") {
+        loadInsights();
+    }
+}
+
+function initializeNavigation() {
+    document.querySelectorAll(".nav-link").forEach(button => {
+        button.addEventListener("click", () => {
+            showPage(button.dataset.page);
+        });
+    });
+
+    document.querySelectorAll("[data-go]").forEach(button => {
+        button.addEventListener("click", () => {
+            showPage(button.dataset.go);
+        });
+    });
+}
+
+// ==========================================
+// BACKEND STATUS
+// ==========================================
+
+async function checkBackend() {
+    const status = document.getElementById("apiStatus");
+    const dot = document.getElementById("apiDot");
+
+    try {
+        const result = await apiGet("/api/health");
+
+        if (result.status === "healthy") {
+            if (status) status.textContent = "API Connected";
+            if (dot) dot.classList.add("connected");
+            return true;
+        }
+
+        throw new Error("Backend is not healthy");
+
+    } catch (error) {
+        console.error("Backend connection:", error);
+
+        if (status) status.textContent = "API Disconnected";
+        if (dot) dot.classList.remove("connected");
+
+        return false;
+    }
+}
+
+// ==========================================
+// LOAD MODEL SCHEMA
+// ==========================================
+
+async function loadSchema() {
+    const count = document.getElementById("featureCount");
+
+    try {
+        const schema = await apiGet("/api/schema");
+
+        if (!Array.isArray(schema.features) || !schema.features.length) {
+            throw new Error("No model features returned by backend");
+        }
+
+        modelSchema = {
+            features: schema.features,
+            categorical_options: schema.categorical_options || {}
+        };
+
+        if (count) {
+            count.textContent =
+                `${modelSchema.features.length} model input features detected`;
+        }
+
+        renderPredictionFields();
+
+
+        console.log("Loaded model features:", modelSchema.features);
+
+    } catch (error) {
+        console.error("Schema error:", error);
+
+        if (count) {
+            count.textContent = "Unable to load model features";
+        }
+
+        showError("predictionError", error.message);
+    }
+}
+
+// ==========================================
+// CREATE INPUT FIELD
+// ==========================================
+
+function createFeatureField(feature, prefix) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "form-group";
+
+    const label = document.createElement("label");
+    label.textContent = formatFeatureName(feature);
+
+    const inputId = `${prefix}-${feature}`;
+    label.htmlFor = inputId;
+
+    const categories = modelSchema.categorical_options[feature];
+
+    let input;
+
+    if (Array.isArray(categories) && categories.length > 0) {
+        input = document.createElement("select");
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = `Select ${formatFeatureName(feature)}`;
+        placeholder.disabled = true;
+        placeholder.selected = true;
+
+        input.appendChild(placeholder);
+
+        categories.forEach(category => {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
+            input.appendChild(option);
+        });
+
+    } else {
+        input = document.createElement("input");
+        input.type = "number";
+
+        if (feature.includes("Month")) {
+            input.min = "1";
+            input.max = "12";
+            input.step = "1";
+        } else if (feature.includes("Year")) {
+            input.step = "1";
+        } else {
+            input.step = "any";
+        }
+
+        input.placeholder = `Enter ${formatFeatureName(feature)}`;
+    }
+
+    input.id = inputId;
+    input.name = feature;
+    input.required = true;
+    input.className = "form-control";
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(input);
+
+    return wrapper;
+}
+
+// ==========================================
+// PREDICTION FORM
+// ==========================================
+
+function renderPredictionFields() {
+    const container = document.getElementById("predictionFields");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    modelSchema.features.forEach(feature => {
+        container.appendChild(
+            createFeatureField(feature, "prediction")
+        );
+    });
+}
+
+// ==========================================
+// SIMULATOR FORMS
+// ==========================================
+
+function renderSimulatorFields() {
+    const baseline = document.getElementById("baselineFields");
+    const modified = document.getElementById("modifiedFields");
+
+    if (!baseline || !modified) return;
+
+    baseline.innerHTML = "";
+    modified.innerHTML = "";
+
+    modelSchema.features.forEach(feature => {
+        baseline.appendChild(
+            createFeatureField(feature, "baseline")
+        );
+
+        modified.appendChild(
+            createFeatureField(feature, "modified")
+        );
+    });
+}
+
+// ==========================================
+// COLLECT FORM VALUES
+// ==========================================
+
+function collectFeatures(containerId) {
+    const container = document.getElementById(containerId);
+
+    if (!container) {
+        throw new Error(`Input container not found: ${containerId}`);
+    }
+
+    const features = {};
+
+    for (const feature of modelSchema.features) {
+        const input = container.querySelector(
+            `[name="${feature}"]`
+        );
+
+        if (!input || input.value.trim() === "") {
+            throw new Error(
+                `Please enter ${formatFeatureName(feature)}`
+            );
+        }
+
+        if (input.type === "number") {
+            const value = Number(input.value);
+
+            if (!Number.isFinite(value)) {
+                throw new Error(`Invalid value for ${feature}`);
+            }
+
+            if (input.min !== "" && value < Number(input.min)) {
+                throw new Error(`${feature} is below its minimum`);
+            }
+
+            if (input.max !== "" && value > Number(input.max)) {
+                throw new Error(`${feature} is above its maximum`);
+            }
+
+            features[feature] = value;
+
+        } else {
+            features[feature] = input.value;
+        }
+    }
+
+    return features;
+}
+
+// ==========================================
+// DISPLAY PREDICTION
+// ==========================================
+
+function displayPrediction(result) {
+    const predictionResult = document.getElementById("predictionResult");
+    const predictedRisk = document.getElementById("predictedRisk");
+    const riskBadge = document.getElementById("riskBadge");
+    const probabilityBars = document.getElementById("probabilityBars");
+
+    if (!predictionResult) return;
+
+    const risk = String(result.prediction || "Unknown");
+
+    if (predictedRisk) {
+        predictedRisk.textContent = risk;
+    }
+
+    if (riskBadge) {
+        riskBadge.textContent = risk.toUpperCase();
+        riskBadge.className = "result-badge " +
+            risk.toLowerCase();
+    }
+
+    if (probabilityBars) {
+        probabilityBars.innerHTML = "";
+
+        Object.entries(result.probabilities || {}).forEach(
+            ([label, probability]) => {
+                const percentage = Number(probability) * 100;
+
+                const row = document.createElement("div");
+                row.className = "probability-item";
+
+                row.innerHTML = `
+                    <div class="probability-header">
+                        <span>${escapeHTML(label)}</span>
+                        <strong>${percentage.toFixed(2)}%</strong>
+                    </div>
+                    <div class="probability-track">
+                        <div class="probability-fill"
+                             style="width:${Math.max(0, Math.min(100, percentage))}%">
+                        </div>
+                    </div>
+                `;
+
+                probabilityBars.appendChild(row);
+            }
+        );
+    }
+
+    predictionResult.classList.remove("hidden");
+}
+
+// ==========================================
+// GENERATE REAL XGBOOST PREDICTION
+// ==========================================
+
+async function generatePrediction(event) {
+    event.preventDefault();
+
+    clearError("predictionError");
+
+    const button = document.querySelector(
+        "#predictionForm button[type='submit']"
+    );
+
+    try {
+        const features = collectFeatures("predictionFields");
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Generating Prediction...";
+        }
+
+        const result = await apiPost("/api/predict", {
+            features: features
+        });
+
+        displayPrediction(result);
+
+        console.log("Prediction result:", result);
+
+    } catch (error) {
+        console.error("Prediction failed:", error);
+        showError("predictionError", error.message);
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Generate Risk Prediction →";
+        }
+    }
+}
+
+
+
+
+
+
+
+// ==========================================
+// MODEL INSIGHTS
+// ==========================================
+
+async function loadInsights() {
+    const error = document.getElementById("insightError");
+
+    try {
+        clearError("insightError");
+
+        const result = await apiGet("/api/insights");
+        const importance = result.feature_importance || {};
+
+        const entries = Object.entries(importance);
+
+        if (!entries.length) {
+            showError(
+                "insightError",
+                result.message ||
+                "No feature importance values returned by the backend."
+            );
+            return;
+        }
+
+        renderImportanceChart(entries);
+
+    } catch (error) {
+        console.error("Insights error:", error);
+        showError("insightError", error.message);
+    }
+}
+
+function renderImportanceChart(entries) {
+    const canvas = document.getElementById("importanceChart");
+
+    if (!canvas || typeof Chart === "undefined") return;
+
+    if (importanceChart) {
+        importanceChart.destroy();
+    }
+
+    importanceChart = new Chart(canvas, {
+        type: "bar",
+        data: {
+            labels: entries.map(([name]) => formatFeatureName(name)),
+            datasets: [{
+                label: "Feature Importance",
+                data: entries.map(([, value]) => Number(value))
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// ==========================================
+// DASHBOARD CHARTS
+// ==========================================
+
+function initializeDashboardCharts() {
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js is not loaded");
+        return;
+    }
+
+    const riskCanvas = document.getElementById("riskChart");
+
+    if (riskCanvas && !dashboardCharts.risk) {
+        dashboardCharts.risk = new Chart(riskCanvas, {
+            type: "doughnut",
+            data: {
+                labels: ["Low", "Medium", "High"],
+                datasets: [{
+                    data: [1029, 495, 158]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    const performanceCanvas =
+        document.getElementById("performanceChart");
+
+    if (performanceCanvas && !dashboardCharts.performance) {
+        dashboardCharts.performance = new Chart(
+            performanceCanvas,
+            {
+                type: "bar",
+                data: {
+                    labels: [
+                        "Original XGBoost",
+                        "Random Forest",
+                        "Tuned XGBoost"
+                    ],
+                    datasets: [
+                        {
+                            label: "Accuracy (%)",
+                            data: [80.42, 80.12, 78.64]
+                        },
+                        {
+                            label: "Weighted F1 (%)",
+                            data: [81.10, 80.49, 79.49]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            }
+        );
+    }
+}
+
+// ==========================================
+// INITIALIZE APPLICATION
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+    initializeNavigation();
+
+    // Attach prediction form submission.
+    const predictionForm =
+        document.getElementById("predictionForm");
+
+    if (predictionForm) {
+        predictionForm.addEventListener(
+            "submit",
+            generatePrediction
+        );
+    }
+
+    // Attach simulator comparison.
+
+
+    await checkBackend();
+
+    await loadSchema();
+
+    initializeDashboardCharts();
+
+    console.log("LandRisk AI initialized successfully");
+});
