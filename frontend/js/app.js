@@ -1,6 +1,5 @@
 
-const API_BASE = "http://127.0.0.1:8000";
-
+const API_BASE = "https://YOUR-RENDER-URL.onrender.com";
 let modelSchema = {
     features: [],
     categorical_options: {}
@@ -9,9 +8,7 @@ let modelSchema = {
 let dashboardCharts = {};
 let importanceChart = null;
 
-// ==========================================
-// API HELPERS
-// ==========================================
+
 
 async function apiGet(endpoint) {
     const response = await fetch(`${API_BASE}${endpoint}`);
@@ -42,9 +39,7 @@ async function apiPost(endpoint, data) {
     return result;
 }
 
-// ==========================================
-// UTILITY FUNCTIONS
-// ==========================================
+
 
 function formatFeatureName(feature) {
     return String(feature || "")
@@ -88,9 +83,7 @@ function clearError(id) {
     }
 }
 
-// ==========================================
-// NAVIGATION
-// ==========================================
+
 
 function showPage(pageName) {
     document.querySelectorAll(".page").forEach(page => {
@@ -152,9 +145,7 @@ function initializeNavigation() {
     });
 }
 
-// ==========================================
-// BACKEND STATUS
-// ==========================================
+
 
 async function checkBackend() {
     const status = document.getElementById("apiStatus");
@@ -180,10 +171,6 @@ async function checkBackend() {
         return false;
     }
 }
-
-// ==========================================
-// LOAD MODEL SCHEMA
-// ==========================================
 
 async function loadSchema() {
     const count = document.getElementById("featureCount");
@@ -221,9 +208,7 @@ async function loadSchema() {
     }
 }
 
-// ==========================================
-// CREATE INPUT FIELD
-// ==========================================
+
 
 function createFeatureField(feature, prefix) {
     const wrapper = document.createElement("div");
@@ -285,9 +270,7 @@ function createFeatureField(feature, prefix) {
     return wrapper;
 }
 
-// ==========================================
-// PREDICTION FORM
-// ==========================================
+
 
 function renderPredictionFields() {
     const container = document.getElementById("predictionFields");
@@ -303,9 +286,7 @@ function renderPredictionFields() {
     });
 }
 
-// ==========================================
-// SIMULATOR FORMS
-// ==========================================
+
 
 function renderSimulatorFields() {
     const baseline = document.getElementById("baselineFields");
@@ -327,9 +308,6 @@ function renderSimulatorFields() {
     });
 }
 
-// ==========================================
-// COLLECT FORM VALUES
-// ==========================================
 
 function collectFeatures(containerId) {
     const container = document.getElementById(containerId);
@@ -376,9 +354,6 @@ function collectFeatures(containerId) {
     return features;
 }
 
-// ==========================================
-// DISPLAY PREDICTION
-// ==========================================
 
 function displayPrediction(result) {
     const predictionResult = document.getElementById("predictionResult");
@@ -430,9 +405,6 @@ function displayPrediction(result) {
     predictionResult.classList.remove("hidden");
 }
 
-// ==========================================
-// GENERATE REAL XGBOOST PREDICTION
-// ==========================================
 
 async function generatePrediction(event) {
     event.preventDefault();
@@ -472,14 +444,6 @@ async function generatePrediction(event) {
 }
 
 
-
-
-
-
-
-// ==========================================
-// MODEL INSIGHTS
-// ==========================================
 
 async function loadInsights() {
     const error = document.getElementById("insightError");
@@ -545,9 +509,7 @@ function renderImportanceChart(entries) {
     });
 }
 
-// ==========================================
-// DASHBOARD CHARTS
-// ==========================================
+
 
 function initializeDashboardCharts() {
     if (typeof Chart === "undefined") {
@@ -613,9 +575,6 @@ function initializeDashboardCharts() {
     }
 }
 
-// ==========================================
-// INITIALIZE APPLICATION
-// ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
     initializeNavigation();
@@ -631,7 +590,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
     }
 
-    // Attach simulator comparison.
+
 
 
     await checkBackend();
