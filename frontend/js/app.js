@@ -1,5 +1,5 @@
 
-const API_BASE = "https://YOUR-RENDER-URL.onrender.com";
+const API_BASE = "https://india-land-acquisition-risk-intelligence.onrender.com";
 let modelSchema = {
     features: [],
     categorical_options: {}
