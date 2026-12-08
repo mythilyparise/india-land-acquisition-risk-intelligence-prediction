@@ -402,6 +402,7 @@ nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 20px;
+    align-items: stretch;
 }
 
 .panel {
@@ -432,10 +433,22 @@ nav {
     line-height: 1.6;
 }
 
+/* Chart sizing */
+
 .chart-container {
     position: relative;
-    height: 255px;
+    height: 280px;
     width: 100%;
+    min-width: 0;
+}
+
+.dashboard-grid .panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-grid .chart-container {
+    flex: 1;
 }
 
 .chart-container.large {
@@ -653,6 +666,17 @@ input.form-control {
 }
 
 /* ==========================================
+   MODEL METRIC NOTE
+========================================== */
+
+.panel-note {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 18px;
+}
+
+/* ==========================================
    FOOTER
 ========================================== */
 
@@ -679,6 +703,10 @@ footer {
     .validation-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .main-content {
+        padding: 25px;
+    }
 }
 
 @media (max-width: 800px) {
@@ -693,6 +721,10 @@ footer {
 
     .dashboard-grid {
         grid-template-columns: 1fr;
+    }
+
+    .chart-container {
+        height: 280px;
     }
 }
 
@@ -765,18 +797,15 @@ footer {
         grid-template-columns: 1fr 1fr;
     }
 
+    .chart-container {
+        height: 260px;
+    }
+
+    .chart-container.large {
+        height: 320px;
+    }
+
     footer {
         flex-direction: column;
     }
-}
-
-/* ==========================================
-   MODEL METRIC NOTE
-========================================== */
-
-.panel-note {
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1.6;
-    margin-top: 18px;
 }

@@ -290,7 +290,6 @@ function createFeatureField(feature, prefix) {
     return wrapper;
 }
 
-
 function renderPredictionFields() {
     const container = document.getElementById("predictionFields");
 
@@ -304,7 +303,6 @@ function renderPredictionFields() {
         );
     });
 }
-
 
 function renderSimulatorFields() {
     const baseline = document.getElementById("baselineFields");
@@ -397,8 +395,7 @@ function displayPrediction(result) {
 
     if (riskBadge) {
         riskBadge.textContent = risk.toUpperCase();
-        riskBadge.className = "result-badge " +
-            risk.toLowerCase();
+        riskBadge.className = "result-badge " + risk.toLowerCase();
     }
 
     if (probabilityBars) {
@@ -504,7 +501,6 @@ async function loadInsights() {
     }
 }
 
-
 function renderImportanceChart(entries) {
     const canvas = document.getElementById("importanceChart");
 
@@ -520,7 +516,9 @@ function renderImportanceChart(entries) {
             labels: entries.map(([name]) => formatFeatureName(name)),
             datasets: [{
                 label: "Feature Importance",
-                data: entries.map(([, value]) => Number(value))
+                data: entries.map(([, value]) => Number(value)),
+                backgroundColor: "#55c7dc",
+                borderRadius: 5
             }]
         },
         options: {
@@ -534,7 +532,21 @@ function renderImportanceChart(entries) {
             },
             scales: {
                 x: {
-                    beginAtZero: true
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#91a2bb"
+                    },
+                    grid: {
+                        color: "rgba(145, 162, 187, 0.12)"
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: "#c4d0e0"
+                    },
+                    grid: {
+                        display: false
+                    }
                 }
             }
         }
@@ -552,23 +564,68 @@ function initializeDashboardCharts() {
         return;
     }
 
+    // RISK DISTRIBUTION DOUGHNUT CHART
+
     const riskCanvas = document.getElementById("riskChart");
 
     if (riskCanvas && !dashboardCharts.risk) {
         dashboardCharts.risk = new Chart(riskCanvas, {
             type: "doughnut",
+
             data: {
                 labels: ["Low", "Medium", "High"],
+
                 datasets: [{
-                    data: [1029, 495, 158]
+                    data: [1029, 495, 158],
+                    backgroundColor: [
+                        "#55c7dc",
+                        "#f5c65e",
+                        "#f08091"
+                    ],
+                    borderColor: "#111d31",
+                    borderWidth: 4,
+                    hoverOffset: 8
                 }]
             },
+
             options: {
                 responsive: true,
-                maintainAspectRatio: false
+                maintainAspectRatio: false,
+
+                cutout: "65%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#c4d0e0",
+                            padding: 20,
+                            usePointStyle: true,
+                            pointStyle: "circle"
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const total = context.dataset.data.reduce(
+                                    (sum, value) => sum + value, 0
+                                );
+
+                                const percentage =
+                                    (context.raw / total * 100).toFixed(2);
+
+                                return `${context.label}: ${context.raw} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
             }
         });
     }
+
+
+    // MODEL PERFORMANCE GROUPED BAR CHART
 
     const performanceCanvas =
         document.getElementById("performanceChart");
@@ -578,38 +635,108 @@ function initializeDashboardCharts() {
             performanceCanvas,
             {
                 type: "bar",
+
                 data: {
                     labels: [
                         "Original XGBoost",
                         "Random Forest",
                         "Tuned XGBoost"
                     ],
+
                     datasets: [
                         {
                             label: "Accuracy (%)",
-                            data: [80.42, 80.12, 78.64]
+                            data: [80.42, 80.12, 76.85],
+                            backgroundColor: "#55c7dc",
+                            borderRadius: 4
                         },
                         {
                             label: "Weighted Precision (%)",
-                            data: [83.13, 81.30, null]
+                            data: [83.13, 81.30, 79.93],
+                            backgroundColor: "#f08091",
+                            borderRadius: 4
                         },
                         {
                             label: "Weighted Recall (%)",
-                            data: [80.42, 80.12, null]
+                            data: [80.42, 80.12, 76.85],
+                            backgroundColor: "#f5a65b",
+                            borderRadius: 4
                         },
                         {
                             label: "Weighted F1 (%)",
-                            data: [81.10, 80.49, 79.49]
+                            data: [81.10, 80.49, 77.96],
+                            backgroundColor: "#f5c65e",
+                            borderRadius: 4
                         }
                     ]
                 },
+
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: "bottom",
+
+                            labels: {
+                                color: "#c4d0e0",
+                                padding: 14,
+                                usePointStyle: true,
+                                pointStyle: "circle",
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return `${context.dataset.label}: ${context.raw.toFixed(2)}%`;
+                                }
+                            }
+                        }
+                    },
+
                     scales: {
+                        x: {
+                            stacked: false,
+
+                            ticks: {
+                                color: "#c4d0e0",
+                                font: {
+                                    size: 10
+                                },
+                                maxRotation: 0,
+                                minRotation: 0
+                            },
+
+                            grid: {
+                                display: false
+                            }
+                        },
+
                         y: {
                             beginAtZero: true,
-                            max: 100
+                            max: 100,
+
+                            ticks: {
+                                color: "#91a2bb",
+                                callback: function (value) {
+                                    return value + "%";
+                                }
+                            },
+
+                            grid: {
+                                color: "rgba(145, 162, 187, 0.12)"
+                            }
                         }
                     }
                 }
@@ -626,7 +753,6 @@ function initializeDashboardCharts() {
 document.addEventListener("DOMContentLoaded", async () => {
     initializeNavigation();
 
-    // Attach prediction form submission.
     const predictionForm =
         document.getElementById("predictionForm");
 
