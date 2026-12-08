@@ -39,8 +39,6 @@
                     <span>⌕</span> Prediction Lab
                 </button>
 
-
-
                 <button class="nav-link" data-page="insights">
                     <span>▤</span> Model Insights
                 </button>
@@ -166,7 +164,7 @@
                         <div class="panel-heading">
                             <div>
                                 <h3>Model Performance</h3>
-                                <p>Comparison of trained models</p>
+                                <p>Test-set metrics; unavailable values are omitted.</p>
                             </div>
                         </div>
 
@@ -273,7 +271,6 @@
             </section>
 
 
-
             <!-- MODEL INSIGHTS -->
             <section class="page" id="insights">
 
@@ -326,7 +323,23 @@
                             <span>Weighted F1</span>
                             <strong>81.10%</strong>
                         </div>
+
+                        <div>
+                            <span>Weighted Precision</span>
+                            <strong>83.13%</strong>
+                        </div>
+
+                        <div>
+                            <span>Weighted Recall</span>
+                            <strong>80.42%</strong>
+                        </div>
                     </div>
+
+                    <p class="panel-note">
+                        Weighted Precision and Recall are shown for the original XGBoost
+                        and Random Forest models. Tuned XGBoost precision and recall
+                        were not available in the recorded evaluation results.
+                    </p>
                 </div>
 
 

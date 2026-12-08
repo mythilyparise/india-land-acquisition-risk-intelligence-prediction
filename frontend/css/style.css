@@ -769,3 +769,14 @@ footer {
         flex-direction: column;
     }
 }
+
+/* ==========================================
+   MODEL METRIC NOTE
+========================================== */
+
+.panel-note {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 18px;
+}

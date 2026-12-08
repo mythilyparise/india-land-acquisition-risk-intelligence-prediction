@@ -1,5 +1,6 @@
 
 const API_BASE = "https://india-land-acquisition-risk-intelligence.onrender.com";
+
 let modelSchema = {
     features: [],
     categorical_options: {}
@@ -9,6 +10,9 @@ let dashboardCharts = {};
 let importanceChart = null;
 
 
+// ==========================================
+// API FUNCTIONS
+// ==========================================
 
 async function apiGet(endpoint) {
     const response = await fetch(`${API_BASE}${endpoint}`);
@@ -40,6 +44,9 @@ async function apiPost(endpoint, data) {
 }
 
 
+// ==========================================
+// UTILITY FUNCTIONS
+// ==========================================
 
 function formatFeatureName(feature) {
     return String(feature || "")
@@ -84,6 +91,9 @@ function clearError(id) {
 }
 
 
+// ==========================================
+// NAVIGATION
+// ==========================================
 
 function showPage(pageName) {
     document.querySelectorAll(".page").forEach(page => {
@@ -146,6 +156,9 @@ function initializeNavigation() {
 }
 
 
+// ==========================================
+// BACKEND CONNECTION
+// ==========================================
 
 async function checkBackend() {
     const status = document.getElementById("apiStatus");
@@ -172,6 +185,11 @@ async function checkBackend() {
     }
 }
 
+
+// ==========================================
+// LOAD MODEL SCHEMA
+// ==========================================
+
 async function loadSchema() {
     const count = document.getElementById("featureCount");
 
@@ -194,7 +212,6 @@ async function loadSchema() {
 
         renderPredictionFields();
 
-
         console.log("Loaded model features:", modelSchema.features);
 
     } catch (error) {
@@ -209,6 +226,9 @@ async function loadSchema() {
 }
 
 
+// ==========================================
+// DYNAMIC FORM FIELDS
+// ==========================================
 
 function createFeatureField(feature, prefix) {
     const wrapper = document.createElement("div");
@@ -271,7 +291,6 @@ function createFeatureField(feature, prefix) {
 }
 
 
-
 function renderPredictionFields() {
     const container = document.getElementById("predictionFields");
 
@@ -285,7 +304,6 @@ function renderPredictionFields() {
         );
     });
 }
-
 
 
 function renderSimulatorFields() {
@@ -308,6 +326,10 @@ function renderSimulatorFields() {
     });
 }
 
+
+// ==========================================
+// COLLECT FORM INPUTS
+// ==========================================
 
 function collectFeatures(containerId) {
     const container = document.getElementById(containerId);
@@ -354,6 +376,10 @@ function collectFeatures(containerId) {
     return features;
 }
 
+
+// ==========================================
+// DISPLAY PREDICTION RESULT
+// ==========================================
 
 function displayPrediction(result) {
     const predictionResult = document.getElementById("predictionResult");
@@ -406,6 +432,10 @@ function displayPrediction(result) {
 }
 
 
+// ==========================================
+// GENERATE PREDICTION
+// ==========================================
+
 async function generatePrediction(event) {
     event.preventDefault();
 
@@ -444,10 +474,11 @@ async function generatePrediction(event) {
 }
 
 
+// ==========================================
+// MODEL INSIGHTS
+// ==========================================
 
 async function loadInsights() {
-    const error = document.getElementById("insightError");
-
     try {
         clearError("insightError");
 
@@ -472,6 +503,7 @@ async function loadInsights() {
         showError("insightError", error.message);
     }
 }
+
 
 function renderImportanceChart(entries) {
     const canvas = document.getElementById("importanceChart");
@@ -510,6 +542,9 @@ function renderImportanceChart(entries) {
 }
 
 
+// ==========================================
+// DASHBOARD CHARTS
+// ==========================================
 
 function initializeDashboardCharts() {
     if (typeof Chart === "undefined") {
@@ -555,6 +590,14 @@ function initializeDashboardCharts() {
                             data: [80.42, 80.12, 78.64]
                         },
                         {
+                            label: "Weighted Precision (%)",
+                            data: [83.13, 81.30, null]
+                        },
+                        {
+                            label: "Weighted Recall (%)",
+                            data: [80.42, 80.12, null]
+                        },
+                        {
                             label: "Weighted F1 (%)",
                             data: [81.10, 80.49, 79.49]
                         }
@@ -576,6 +619,10 @@ function initializeDashboardCharts() {
 }
 
 
+// ==========================================
+// INITIALIZE APPLICATION
+// ==========================================
+
 document.addEventListener("DOMContentLoaded", async () => {
     initializeNavigation();
 
@@ -589,9 +636,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             generatePrediction
         );
     }
-
-
-
 
     await checkBackend();
 
