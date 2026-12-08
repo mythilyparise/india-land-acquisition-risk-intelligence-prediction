@@ -11,6 +11,50 @@ let importanceChart = null;
 
 
 // ==========================================
+// CUSTOM CHART VALUE LABELS
+// No external DataLabels plugin required
+// ==========================================
+
+const metricValueLabels = {
+    id: "metricValueLabels",
+
+    afterDatasetsDraw(chart) {
+        if (chart.canvas.id !== "performanceChart") return;
+
+        const { ctx } = chart;
+
+        ctx.save();
+        ctx.font = "bold 10px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = "#ffffff";
+
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+            const meta = chart.getDatasetMeta(datasetIndex);
+
+            if (!chart.isDatasetVisible(datasetIndex)) return;
+
+            meta.data.forEach((bar, index) => {
+                const value = dataset.data[index];
+
+                if (value === null || value === undefined) return;
+
+                const position = bar.tooltipPosition();
+
+                ctx.fillText(
+                    Number(value).toFixed(2) + "%",
+                    position.x,
+                    position.y - 5
+                );
+            });
+        });
+
+        ctx.restore();
+    }
+};
+
+
+// ==========================================
 // API FUNCTIONS
 // ==========================================
 
@@ -580,6 +624,10 @@ function initializeDashboardCharts() {
         return;
     }
 
+    if (!Chart.registry.plugins.get("metricValueLabels")) {
+        Chart.register(metricValueLabels);
+    }
+
 
     // ======================================
     // RISK DISTRIBUTION DOUGHNUT CHART
@@ -624,19 +672,13 @@ function initializeDashboardCharts() {
                             color: "#ffffff",
                             padding: 20,
                             usePointStyle: true,
-                            pointStyle: "circle",
-
-                            font: {
-                                size: 12,
-                                weight: "bold"
-                            }
+                            pointStyle: "circle"
                         }
                     },
 
                     tooltip: {
                         callbacks: {
                             label: function (context) {
-
                                 const total = context.dataset.data.reduce(
                                     (sum, value) => sum + value, 0
                                 );
@@ -662,12 +704,6 @@ function initializeDashboardCharts() {
         document.getElementById("performanceChart");
 
     if (performanceCanvas && !dashboardCharts.performance) {
-
-        const showDataLabels = typeof ChartDataLabels !== "undefined";
-
-        if (showDataLabels) {
-            Chart.register(ChartDataLabels);
-        }
 
         dashboardCharts.performance = new Chart(
             performanceCanvas,
@@ -737,7 +773,6 @@ function initializeDashboardCharts() {
                     },
 
                     plugins: {
-
                         legend: {
                             display: true,
                             position: "bottom",
@@ -763,31 +798,10 @@ function initializeDashboardCharts() {
                                     return `${context.dataset.label}: ${Number(context.raw).toFixed(2)}%`;
                                 }
                             }
-                        },
-
-                        ...(showDataLabels ? {
-                            datalabels: {
-                                display: true,
-                                color: "#ffffff",
-                                anchor: "end",
-                                align: "top",
-                                offset: 3,
-                                clamp: true,
-
-                                formatter: function (value) {
-                                    return Number(value).toFixed(2) + "%";
-                                },
-
-                                font: {
-                                    size: 10,
-                                    weight: "bold"
-                                }
-                            }
-                        } : {})
+                        }
                     },
 
                     scales: {
-
                         x: {
                             ticks: {
                                 color: "#ffffff",
