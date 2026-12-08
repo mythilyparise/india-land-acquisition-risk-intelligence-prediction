@@ -512,38 +512,53 @@ function renderImportanceChart(entries) {
 
     importanceChart = new Chart(canvas, {
         type: "bar",
+
         data: {
             labels: entries.map(([name]) => formatFeatureName(name)),
+
             datasets: [{
                 label: "Feature Importance",
                 data: entries.map(([, value]) => Number(value)),
                 backgroundColor: "#55c7dc",
+                borderColor: "#249bb3",
+                borderWidth: 1,
                 borderRadius: 5
             }]
         },
+
         options: {
             indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
+
             plugins: {
                 legend: {
                     display: false
+                },
+
+                tooltip: {
+                    enabled: true
                 }
             },
+
             scales: {
                 x: {
                     beginAtZero: true,
+
                     ticks: {
-                        color: "#91a2bb"
+                        color: "#ffffff"
                     },
+
                     grid: {
-                        color: "rgba(145, 162, 187, 0.12)"
+                        color: "rgba(255,255,255,0.12)"
                     }
                 },
+
                 y: {
                     ticks: {
-                        color: "#c4d0e0"
+                        color: "#ffffff"
                     },
+
                     grid: {
                         display: false
                     }
@@ -559,17 +574,23 @@ function renderImportanceChart(entries) {
 // ==========================================
 
 function initializeDashboardCharts() {
+
     if (typeof Chart === "undefined") {
         console.warn("Chart.js is not loaded");
         return;
     }
 
+
+    // ======================================
     // RISK DISTRIBUTION DOUGHNUT CHART
+    // ======================================
 
     const riskCanvas = document.getElementById("riskChart");
 
     if (riskCanvas && !dashboardCharts.risk) {
+
         dashboardCharts.risk = new Chart(riskCanvas, {
+
             type: "doughnut",
 
             data: {
@@ -577,11 +598,13 @@ function initializeDashboardCharts() {
 
                 datasets: [{
                     data: [1029, 495, 158],
+
                     backgroundColor: [
                         "#55c7dc",
                         "#f5c65e",
                         "#f08091"
                     ],
+
                     borderColor: "#111d31",
                     borderWidth: 4,
                     hoverOffset: 8
@@ -591,23 +614,29 @@ function initializeDashboardCharts() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-
                 cutout: "65%",
 
                 plugins: {
                     legend: {
                         position: "bottom",
+
                         labels: {
-                            color: "#c4d0e0",
+                            color: "#ffffff",
                             padding: 20,
                             usePointStyle: true,
-                            pointStyle: "circle"
+                            pointStyle: "circle",
+
+                            font: {
+                                size: 12,
+                                weight: "bold"
+                            }
                         }
                     },
 
                     tooltip: {
                         callbacks: {
                             label: function (context) {
+
                                 const total = context.dataset.data.reduce(
                                     (sum, value) => sum + value, 0
                                 );
@@ -625,12 +654,21 @@ function initializeDashboardCharts() {
     }
 
 
+    // ======================================
     // MODEL PERFORMANCE GROUPED BAR CHART
+    // ======================================
 
     const performanceCanvas =
         document.getElementById("performanceChart");
 
     if (performanceCanvas && !dashboardCharts.performance) {
+
+        const showDataLabels = typeof ChartDataLabels !== "undefined";
+
+        if (showDataLabels) {
+            Chart.register(ChartDataLabels);
+        }
+
         dashboardCharts.performance = new Chart(
             performanceCanvas,
             {
@@ -647,26 +685,37 @@ function initializeDashboardCharts() {
                         {
                             label: "Accuracy (%)",
                             data: [80.42, 80.12, 76.85],
-                            backgroundColor: "#55c7dc",
-                            borderRadius: 4
+                            backgroundColor: "#38bdf8",
+                            borderColor: "#0ea5e9",
+                            borderWidth: 1,
+                            borderRadius: 5
                         },
+
                         {
                             label: "Weighted Precision (%)",
                             data: [83.13, 81.30, 79.93],
-                            backgroundColor: "#f08091",
-                            borderRadius: 4
+                            backgroundColor: "#fb7185",
+                            borderColor: "#f43f5e",
+                            borderWidth: 1,
+                            borderRadius: 5
                         },
+
                         {
                             label: "Weighted Recall (%)",
                             data: [80.42, 80.12, 76.85],
-                            backgroundColor: "#f5a65b",
-                            borderRadius: 4
+                            backgroundColor: "#a78bfa",
+                            borderColor: "#8b5cf6",
+                            borderWidth: 1,
+                            borderRadius: 5
                         },
+
                         {
                             label: "Weighted F1 (%)",
                             data: [81.10, 80.49, 77.96],
-                            backgroundColor: "#f5c65e",
-                            borderRadius: 4
+                            backgroundColor: "#fbbf24",
+                            borderColor: "#f59e0b",
+                            borderWidth: 1,
+                            borderRadius: 5
                         }
                     ]
                 },
@@ -675,47 +724,78 @@ function initializeDashboardCharts() {
                     responsive: true,
                     maintainAspectRatio: false,
 
+                    layout: {
+                        padding: {
+                            top: 25,
+                            right: 10
+                        }
+                    },
+
                     interaction: {
                         mode: "index",
                         intersect: false
                     },
 
                     plugins: {
+
                         legend: {
                             display: true,
                             position: "bottom",
 
                             labels: {
-                                color: "#c4d0e0",
-                                padding: 14,
+                                color: "#ffffff",
+                                padding: 16,
                                 usePointStyle: true,
                                 pointStyle: "circle",
+
                                 font: {
-                                    size: 10
+                                    size: 12,
+                                    weight: "bold"
                                 }
                             }
                         },
 
                         tooltip: {
+                            enabled: true,
+
                             callbacks: {
                                 label: function (context) {
-                                    return `${context.dataset.label}: ${context.raw.toFixed(2)}%`;
+                                    return `${context.dataset.label}: ${Number(context.raw).toFixed(2)}%`;
                                 }
                             }
-                        }
+                        },
+
+                        ...(showDataLabels ? {
+                            datalabels: {
+                                display: true,
+                                color: "#ffffff",
+                                anchor: "end",
+                                align: "top",
+                                offset: 3,
+                                clamp: true,
+
+                                formatter: function (value) {
+                                    return Number(value).toFixed(2) + "%";
+                                },
+
+                                font: {
+                                    size: 10,
+                                    weight: "bold"
+                                }
+                            }
+                        } : {})
                     },
 
                     scales: {
-                        x: {
-                            stacked: false,
 
+                        x: {
                             ticks: {
-                                color: "#c4d0e0",
+                                color: "#ffffff",
+
                                 font: {
-                                    size: 10
-                                },
-                                maxRotation: 0,
-                                minRotation: 0
+                                    size: 11,
+                                    weight: "bold"
+                                }
                             },
 
                             grid: {
@@ -728,14 +808,15 @@ function initializeDashboardCharts() {
                             max: 100,
 
                             ticks: {
-                                color: "#91a2bb",
+                                color: "#ffffff",
+
                                 callback: function (value) {
                                     return value + "%";
                                 }
                             },
 
                             grid: {
-                                color: "rgba(145, 162, 187, 0.12)"
+                                color: "rgba(255,255,255,0.15)"
                             }
                         }
                     }
@@ -751,6 +832,7 @@ function initializeDashboardCharts() {
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
+
     initializeNavigation();
 
     const predictionForm =
